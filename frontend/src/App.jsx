@@ -1,11 +1,16 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import NavBar from './components/NavBar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { getRoleHomePath } from './context/context'
 import AuthProvider from './context/AuthContext'
 import { useAuth } from './context/useAuth'
+import BookAppointmentPage from './pages/BookAppointmentPage'
 import LoginPage from './pages/LoginPage'
+import MyAppointmentsPage from './pages/MyAppointmentsPage'
 import './App.css'
+
+const DoctorPanel = lazy(() => import('./pages/DoctorPanel'))
 
 function App() {
   return (
@@ -19,21 +24,34 @@ function App() {
               path="/book"
               element={
                 <ProtectedRoute allowedRoles={['patient']}>
-                  <RoleLanding
-                    description="Your secure space for clinic care. Appointment booking will be available here."
-                    title="Patient workspace"
-                  />
+                  <BookAppointmentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-appointments"
+              element={
+                <ProtectedRoute allowedRoles={['patient', 'admin']}>
+                  <MyAppointmentsPage />
                 </ProtectedRoute>
               }
             />
             <Route
               path="/doctor"
               element={
-                <ProtectedRoute allowedRoles={['doctor']}>
-                  <RoleLanding
-                    description="Your secure MediSlot workspace is ready."
-                    title="Doctor workspace"
-                  />
+                <ProtectedRoute
+                  allowedRoles={['doctor']}
+                  unauthorizedPath="/my-appointments"
+                >
+                  <Suspense
+                    fallback={
+                      <div className="doctor-loading" role="status">
+                        Loading doctor tools…
+                      </div>
+                    }
+                  >
+                    <DoctorPanel />
+                  </Suspense>
                 </ProtectedRoute>
               }
             />
@@ -46,21 +64,6 @@ function App() {
         </div>
       </BrowserRouter>
     </AuthProvider>
-  )
-}
-
-function RoleLanding({ title, description }) {
-  const { user } = useAuth()
-
-  return (
-    <main className="portal-page">
-      <section className="portal-card">
-        <span className="portal-kicker">MEDISLOT WORKSPACE</span>
-        <h1>{title}</h1>
-        <p>{description}</p>
-        {user?.name && <span className="portal-greeting">Welcome, {user.name}</span>}
-      </section>
-    </main>
   )
 }
 

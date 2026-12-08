@@ -2,6 +2,7 @@ const express = require('express');
 const {
   createAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 } = require('../controllers/appointmentController');
@@ -18,7 +19,8 @@ router.post(
   validateAppointment,
   createAppointment,
 );
-router.get('/my', authGuard, authorize('patient'), getMyAppointments);
+router.get('/my', authGuard, authorize('patient', 'admin'), getMyAppointments);
+router.get('/doctor', authGuard, authorize('doctor'), getDoctorAppointments);
 router.patch(
   '/:id/cancel',
   authGuard,

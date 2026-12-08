@@ -13,7 +13,7 @@ function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
-    if (token && (role === 'patient' || role === 'doctor')) {
+    if (token && ['patient', 'doctor', 'admin'].includes(role)) {
       navigate(getRoleHomePath(role), { replace: true })
     }
   }, [navigate, role, token])

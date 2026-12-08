@@ -101,6 +101,38 @@ async function getMyAppointments(req, res, next) {
   }
 }
 
+async function getDoctorAppointments(req, res, next) {
+  try {
+    const doctor = await Doctor.findOne({ userId: req.user.id }).select(
+      '_id name specialization consultationFee isAvailable',
+    );
+
+    if (!doctor) {
+      throw createHttpError(403, 'Your account is not linked to a doctor profile');
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: 1, timeSlot: 1 })
+      .populate('patientId', 'name');
+
+    return res.json({
+      success: true,
+      data: {
+        doctor: {
+          id: doctor._id.toString(),
+          name: doctor.name,
+          specialization: doctor.specialization,
+          consultationFee: doctor.consultationFee,
+          isAvailable: doctor.isAvailable,
+        },
+        appointments,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function cancelAppointment(req, res, next) {
   try {
     assertAppointmentId(req.params.id);
@@ -197,6 +229,7 @@ async function updateAppointmentStatus(req, res, next) {
 module.exports = {
   createAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };
